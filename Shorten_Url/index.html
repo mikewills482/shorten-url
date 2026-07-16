@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>AWS URL Shortener</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Inter',sans-serif;
+}
+
+
+body{
+
+    min-height:100vh;
+    background:
+    linear-gradient(
+        135deg,
+        #020617,
+        #0f172a,
+        #1e3a8a
+    );
+
+    display:flex;
+    justify-content:center;
+    align-items:center;
+
+    padding:40px;
+
+    color:white;
+
+}
+
+
+
+.container{
+
+    width:100%;
+    max-width:1000px;
+
+    background:
+    rgba(255,255,255,0.08);
+
+    backdrop-filter:blur(20px);
+
+    border-radius:24px;
+
+    padding:45px;
+
+    border:
+    1px solid rgba(255,255,255,0.15);
+
+    box-shadow:
+    0 25px 60px rgba(0,0,0,.45);
+
+}
+
+
+
+.header{
+
+    text-align:center;
+
+    margin-bottom:45px;
+
+}
+
+
+.logo{
+
+    font-size:50px;
+
+    margin-bottom:15px;
+
+}
+
+
+.header h1{
+
+    font-size:42px;
+
+    font-weight:800;
+
+    background:
+    linear-gradient(
+        90deg,
+        #ff9900,
+        #ffffff
+    );
+
+    -webkit-background-clip:text;
+
+    color:transparent;
+
+}
+
+
+
+.header p{
+
+    margin-top:15px;
+
+    color:#cbd5e1;
+
+    font-size:17px;
+
+}
+
+
+
+.input-area{
+
+    display:flex;
+
+    gap:15px;
+
+}
+
+
+
+input{
+
+    flex:1;
+
+    padding:18px 20px;
+
+    border-radius:14px;
+
+    border:none;
+
+    outline:none;
+
+    font-size:16px;
+
+    background:white;
+
+    color:#111827;
+
+}
+
+
+
+button{
+
+    padding:18px 30px;
+
+    border:none;
+
+    border-radius:14px;
+
+    background:#ff9900;
+
+    color:white;
+
+    font-weight:700;
+
+    font-size:16px;
+
+    cursor:pointer;
+
+    transition:.3s;
+
+}
+
+
+
+button:hover{
+
+    background:#e88a00;
+
+    transform:translateY(-3px);
+
+    box-shadow:
+    0 10px 25px rgba(255,153,0,.35);
+
+}
+
+
+
+.loading{
+
+    opacity:.6;
+
+    pointer-events:none;
+
+}
+
+
+
+.result{
+
+    display:none;
+
+    margin-top:25px;
+
+    padding:25px;
+
+    border-radius:16px;
+
+    background:
+    rgba(34,197,94,.15);
+
+    border:
+    1px solid rgba(34,197,94,.3);
+
+}
+
+
+
+.result.error{
+
+    background:
+    rgba(239,68,68,.15);
+
+    border-color:
+    rgba(239,68,68,.3);
+
+}
+
+
+
+.result a{
+
+    color:#60a5fa;
+
+    font-weight:700;
+
+}
+
+
+.section{
+
+    margin-top:45px;
+
+}
+
+
+
+.section-title{
+
+    display:flex;
+
+    justify-content:space-between;
+
+    align-items:center;
+
+    margin-bottom:20px;
+
+}
+
+
+
+.section-title h2{
+
+    font-size:26px;
+
+    font-weight:700;
+
+}
+
+
+
+.refresh-btn{
+
+    background:#2563eb;
+
+    padding:14px 22px;
+
+}
+
+
+
+.refresh-btn:hover{
+
+    background:#1d4ed8;
+
+}
+
+
+
+table{
+
+    width:100%;
+
+    border-collapse:collapse;
+
+    overflow:hidden;
+
+    border-radius:16px;
+
+}
+
+
+
+thead{
+
+    background:
+    rgba(255,255,255,.15);
+
+}
+
+
+
+th{
+
+    padding:18px;
+
+    text-align:left;
+
+    color:#f8fafc;
+
+    font-weight:700;
+
+}
+
+
+
+td{
+
+    padding:18px;
+
+    background:
+    rgba(255,255,255,.06);
+
+    color:#e2e8f0;
+
+    border-bottom:
+    1px solid rgba(255,255,255,.08);
+
+}
+
+
+
+tr:hover td{
+
+    background:
+    rgba(255,255,255,.12);
+
+}
+
+
+
+td a{
+
+    color:#38bdf8;
+
+    text-decoration:none;
+
+    font-weight:600;
+
+}
+
+
+
+td a:hover{
+
+    text-decoration:underline;
+
+}
+
+
+
+.footer{
+
+    text-align:center;
+
+    margin-top:35px;
+
+    color:#94a3b8;
+
+    font-size:14px;
+
+}
+
+
+
+.badge{
+
+    display:inline-block;
+
+    padding:6px 12px;
+
+    border-radius:50px;
+
+    background:
+    rgba(255,153,0,.15);
+
+    color:#ff9900;
+
+    font-size:13px;
+
+    font-weight:600;
+
+    margin-bottom:20px;
+
+}
+
+
+
+@media(max-width:768px){
+
+
+.container{
+
+    padding:25px;
+
+}
+
+
+.header h1{
+
+    font-size:32px;
+
+}
+
+
+.input-area{
+
+    flex-direction:column;
+
+}
+
+
+button{
+
+    width:100%;
+
+}
+
+
+.section-title{
+
+    flex-direction:column;
+
+    gap:15px;
+
+    align-items:flex-start;
+
+}
+
+
+table{
+
+    font-size:14px;
+
+}
+
+}
+
+
+</style>
+
+</head>
+
+
+<body>
+
+
+<div class="container">
+
+
+<div class="header">
+
+
+<div class="badge">
+
+AWS SERVERLESS PROJECT
+
+</div>
+
+
+<div class="logo">
+
+🔗
+
+</div>
+
+
+<h1>
+AWS URL Shortener
+</h1>
+
+
+<p>
+Create short links using AWS Lambda, API Gateway and Amazon S3
+</p>
+
+
+</div>
+
+
+
+<div class="input-area">
+
+
+<input
+
+type="url"
+
+id="urlInput"
+
+placeholder="Enter your long URL here..."
+
+required>
+
+
+<button
+
+id="shortenBtn"
+
+onclick="shortenUrl()">
+
+Shorten URL
+
+</button>
+
+
+</div>
+
+
+
+<div
+
+id="result"
+
+class="result">
+
+</div>
+
+
+
+
+<div class="section">
+
+
+<div class="section-title">
+
+
+<h2>
+
+📊 Recent Links
+
+</h2>
+
+
+
+<button
+
+class="refresh-btn"
+
+onclick="loadStats()">
+
+Refresh
+
+</button>
+
+
+
+</div>
+
+
+
+
+<table>
+
+
+<thead>
+
+
+<tr>
+
+<th>
+Short URL
+</th>
+
+
+<th>
+Original URL
+</th>
+
+
+<th>
+Created
+</th>
+
+
+</tr>
+
+
+</thead>
+
+
+
+<tbody id="statsBody">
+
+
+<tr>
+
+<td colspan="3" style="text-align:center">
+
+Click Refresh to load URLs
+
+</td>
+
+</tr>
+
+
+</tbody>
+
+
+</table>
+
+
+</div>
+
+
+
+<div class="footer">
+
+Built with AWS Serverless Architecture ☁️
+
+</div>
+
+
+</div>
+
+
+
+
+
+<script>
+
+
+const API_URL = 'https://c7x5v1du16.execute-api.us-east-1.amazonaws.com';
+
+
+
+async function shortenUrl(){
+
+
+const input=document.getElementById('urlInput');
+
+const btn=document.getElementById('shortenBtn');
+
+const result=document.getElementById('result');
+
+
+const url=input.value.trim();
+
+
+
+if(!url || !url.startsWith("http")){
+
+
+alert("Please enter a valid URL starting with http:// or https://");
+
+return;
+
+
+}
+
+
+
+btn.classList.add("loading");
+
+btn.innerText="Creating...";
+
+
+
+try{
+
+
+const response=await fetch(`${API_URL}/shorten`,{
+
+
+method:"POST",
+
+headers:{
+
+"Content-Type":"application/json"
+
+},
+
+
+body:JSON.stringify({
+
+url:url
+
+})
+
+
+});
+
+
+
+const data=await response.json();
+
+
+
+if(response.ok){
+
+
+result.style.display="block";
+
+result.className="result";
+
+
+result.innerHTML=`
+
+<strong>✅ Short URL Created</strong>
+
+<br><br>
+
+<strong>Short Link:</strong>
+
+<br>
+
+<a href="${data.shortUrl}" target="_blank">
+
+${data.shortUrl}
+
+</a>
+
+
+<br><br>
+
+
+<strong>Destination:</strong>
+
+<br>
+
+${data.originalUrl}
+
+`;
+
+
+
+input.value="";
+
+
+loadStats();
+
+
+
+}
+
+else{
+
+
+throw new Error(data.error);
+
+}
+
+
+
+}
+
+catch(error){
+
+
+result.style.display="block";
+
+result.className="result error";
+
+
+result.innerHTML=`
+
+<strong>Error:</strong>
+
+${error.message}
+
+`;
+
+}
+
+
+finally{
+
+
+btn.classList.remove("loading");
+
+btn.innerText="Shorten URL";
+
+
+}
+
+
+
+}
+
+
+async function loadStats(){
+
+
+const tbody=document.getElementById("statsBody");
+
+
+
+tbody.innerHTML=`
+
+<tr>
+
+<td colspan="3" style="text-align:center">
+
+Loading...
+
+</td>
+
+</tr>
+
+`;
+
+
+
+try{
+
+
+const response=await fetch(`${API_URL}/stats`);
+
+
+const data=await response.json();
+
+
+
+if(data.urls && data.urls.length > 0){
+
+
+tbody.innerHTML=data.urls.map(item=>`
+
+
+<tr>
+
+
+<td>
+
+
+<a href="${API_URL.replace(/\/[^\/]+$/, '')}/${item.shortCode}" target="_blank">
+
+${item.shortCode}
+
+</a>
+
+
+</td>
+
+
+
+<td title="${item.originalUrl}">
+
+${item.originalUrl}
+
+</td>
+
+
+
+<td>
+
+${new Date(parseInt(item.created)*1000).toLocaleDateString()}
+
+</td>
+
+
+
+</tr>
+
+
+
+`).join("");
+
+
+
+}
+
+else{
+
+
+tbody.innerHTML=`
+
+<tr>
+
+<td colspan="3" style="text-align:center">
+
+No URLs created yet
+
+</td>
+
+</tr>
+
+`;
+
+
+}
+
+
+
+}
+
+
+catch(error){
+
+
+tbody.innerHTML=`
+
+<tr>
+
+<td colspan="3" style="text-align:center;color:#fca5a5">
+
+Error loading data: ${error.message}
+
+</td>
+
+</tr>
+
+`;
+
+
+
+}
+
+
+
+}
+
+
+
+window.onload=loadStats;
+
+
+
+</script>
+
+
+</body>
+
+</html>
