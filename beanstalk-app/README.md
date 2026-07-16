@@ -546,7 +546,6 @@ Through this project, I learned how to:
 
 GitHub: https://github.com/mikewills482
 
-
 ---
 
 # License
